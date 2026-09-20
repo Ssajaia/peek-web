@@ -1,0 +1,83 @@
+{
+  "name": "peekweb",
+  "displayName": "PeekWeb",
+  "description": "A lightweight, dockable browser panel inside VS Code for temporarily viewing a webpage without leaving your workspace.",
+  "version": "0.1.0",
+  "publisher": "peekweb",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "peekweb.toggle",
+        "title": "PeekWeb: Toggle",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "peekweb.openUrl",
+        "title": "PeekWeb: Open URL"
+      },
+      {
+        "command": "peekweb.resume",
+        "title": "PeekWeb: Resume"
+      },
+      {
+        "command": "peekweb.changeUrl",
+        "title": "PeekWeb: Change URL"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "peekweb.toggle",
+        "key": "ctrl+alt+p",
+        "mac": "cmd+alt+p"
+      }
+    ],
+    "configuration": {
+      "title": "PeekWeb",
+      "properties": {
+        "peekweb.defaultUrl": {
+          "type": "string",
+          "default": "",
+          "description": "URL to open automatically when no previous session exists and Resume is used, or when opening PeekWeb for the first time via startup."
+        },
+        "peekweb.defaultPosition": {
+          "type": "string",
+          "enum": [
+            "beside",
+            "active"
+          ],
+          "enumDescriptions": [
+            "Open PeekWeb in a new column beside the current editor.",
+            "Open PeekWeb in the currently active editor column."
+          ],
+          "default": "beside",
+          "description": "Where PeekWeb opens relative to your editor layout."
+        },
+        "peekweb.openOnStartup": {
+          "type": "boolean",
+          "default": false,
+          "description": "Automatically resume the last PeekWeb session when VS Code starts."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}
