@@ -1,11 +1,11 @@
 {
   "name": "peekweb",
   "displayName": "PeekWeb",
-  "description": "A lightweight, dockable browser panel inside VS Code for temporarily viewing a webpage without leaving your workspace.",
-  "version": "0.1.0",
+  "description": "Quickly open a URL in VS Code's integrated browser without leaving your workspace.",
+  "version": "0.2.0",
   "publisher": "peekweb",
   "engines": {
-    "vscode": "^1.85.0"
+    "vscode": "^1.106.0"
   },
   "categories": [
     "Other"
@@ -47,25 +47,12 @@
         "peekweb.defaultUrl": {
           "type": "string",
           "default": "",
-          "description": "URL to open automatically when no previous session exists and Resume is used, or when opening PeekWeb for the first time via startup."
-        },
-        "peekweb.defaultPosition": {
-          "type": "string",
-          "enum": [
-            "beside",
-            "active"
-          ],
-          "enumDescriptions": [
-            "Open PeekWeb in a new column beside the current editor.",
-            "Open PeekWeb in the currently active editor column."
-          ],
-          "default": "beside",
-          "description": "Where PeekWeb opens relative to your editor layout."
+          "description": "URL pre-filled in the Open URL prompt, and used by startup auto-open if no previous session exists."
         },
         "peekweb.openOnStartup": {
           "type": "boolean",
           "default": false,
-          "description": "Automatically resume the last PeekWeb session when VS Code starts."
+          "description": "Automatically resume the last PeekWeb URL when VS Code starts."
         }
       }
     }
@@ -77,7 +64,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
-    "@types/vscode": "^1.85.0",
+    "@types/vscode": "^1.106.0",
     "typescript": "^5.4.0"
   }
 }

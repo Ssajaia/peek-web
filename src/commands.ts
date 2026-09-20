@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import * as browser from "./browser";
-import { getLastUrl, hasUsedBefore, setLastUrl } from "./state";
+import { getLastUrl, setLastUrl } from "./state";
 
 export function registerCommands(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
@@ -11,19 +11,22 @@ export function registerCommands(context: vscode.ExtensionContext): void {
   );
 }
 
-function toggle(context: vscode.ExtensionContext): void {
-  if (browser.isOpen()) {
-    browser.hidePanel();
+async function toggle(context: vscode.ExtensionContext): Promise<void> {
+  const lastUrl = getLastUrl(context.globalState);
+
+  if (lastUrl) {
+    await resume(context);
     return;
   }
 
-  browser.showPanel(context, {
-    onOpenUrl: () => promptAndOpenUrl(context),
-    onResume: () => resume(context),
-  });
+  await promptAndOpenUrl(context);
 }
 
 async function promptAndOpenUrl(context: vscode.ExtensionContext): Promise<void> {
+  if (!(await warnIfUnavailable())) {
+    return;
+  }
+
   const config = vscode.workspace.getConfiguration("peekweb");
   const defaultUrl = config.get<string>("defaultUrl", "");
 
@@ -51,39 +54,47 @@ async function promptAndOpenUrl(context: vscode.ExtensionContext): Promise<void>
     return;
   }
 
-  ensurePanelOpen(context);
-  browser.renderSite(url);
+  const opened = await browser.openUrl(url);
+  if (!opened) {
+    void vscode.window.showErrorMessage(
+      "PeekWeb: Could not open the integrated browser. Your VS Code version may not support it yet."
+    );
+    return;
+  }
+
   await setLastUrl(context.globalState, url);
 }
 
 async function resume(context: vscode.ExtensionContext): Promise<void> {
-  const lastUrl = getLastUrl(context.globalState);
-
-  if (!lastUrl) {
-    if (!hasUsedBefore(context.globalState)) {
-      void vscode.window.showInformationMessage(
-        "PeekWeb: There is no previous session to resume yet. Use \"Open URL\" to start one."
-      );
-    } else {
-      void vscode.window.showInformationMessage("PeekWeb: No previous URL was found.");
-    }
-    ensurePanelOpen(context);
+  if (!(await warnIfUnavailable())) {
     return;
   }
 
-  ensurePanelOpen(context);
-  browser.renderSite(lastUrl);
+  const lastUrl = getLastUrl(context.globalState);
+
+  if (!lastUrl) {
+    void vscode.window.showInformationMessage(
+      'PeekWeb: There is no previous URL to resume. Use "Open URL" to start one.'
+    );
+    return;
+  }
+
+  const opened = await browser.openUrl(lastUrl);
+  if (!opened) {
+    void vscode.window.showErrorMessage(
+      "PeekWeb: Could not open the integrated browser. Your VS Code version may not support it yet."
+    );
+  }
 }
 
-function ensurePanelOpen(context: vscode.ExtensionContext): void {
-  if (!browser.isOpen()) {
-    browser.showPanel(context, {
-      onOpenUrl: () => promptAndOpenUrl(context),
-      onResume: () => resume(context),
-    });
-  } else {
-    browser.revealPanel();
+async function warnIfUnavailable(): Promise<boolean> {
+  const available = await browser.isIntegratedBrowserAvailable();
+  if (!available) {
+    void vscode.window.showErrorMessage(
+      "PeekWeb: The VS Code integrated browser is not available in this version of VS Code. Update VS Code to use PeekWeb."
+    );
   }
+  return available;
 }
 
 function normalizeUrl(input: string): string {
