@@ -2,6 +2,16 @@ import * as vscode from "vscode";
 import * as browser from "./browser";
 import { getLastUrl, setLastUrl } from "./state";
 
+async function openBesideCurrentEditor(url: string): Promise<boolean> {
+  const hadActiveEditor = vscode.window.activeTextEditor !== undefined;
+
+  if (hadActiveEditor) {
+    await vscode.commands.executeCommand("workbench.action.splitEditorRight");
+  }
+
+  return browser.openUrl(url);
+}
+
 export function registerCommands(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     vscode.commands.registerCommand("peekweb.toggle", () => toggle(context)),
@@ -54,7 +64,7 @@ async function promptAndOpenUrl(context: vscode.ExtensionContext): Promise<void>
     return;
   }
 
-  const opened = await browser.openUrl(url);
+  const opened = await openBesideCurrentEditor(url);
   if (!opened) {
     void vscode.window.showErrorMessage(
       "PeekWeb: Could not open the integrated browser. Your VS Code version may not support it yet."
@@ -79,7 +89,7 @@ async function resume(context: vscode.ExtensionContext): Promise<void> {
     return;
   }
 
-  const opened = await browser.openUrl(lastUrl);
+  const opened = await openBesideCurrentEditor(lastUrl);
   if (!opened) {
     void vscode.window.showErrorMessage(
       "PeekWeb: Could not open the integrated browser. Your VS Code version may not support it yet."
