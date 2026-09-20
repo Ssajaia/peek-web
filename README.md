@@ -1,42 +1,44 @@
 # PeekWeb
 
-A lightweight, dockable browser panel inside VS Code. Open a webpage next to your code without leaving your editor or switching apps.
+Open VS Code's integrated browser without leaving your workspace.
 
 ## Usage
 
-- Run **PeekWeb: Toggle** (default shortcut `Ctrl+Alt+P` / `Cmd+Alt+P` on Mac) to show or hide the panel.
-- On first open you'll see two choices:
-  - **Open URL**  prompts for a URL and opens it.
-  - **Resume**  reopens the last URL you viewed. If there's no previous session, PeekWeb tells you instead of failing silently.
-- **PeekWeb: Change URL** lets you load a different page in an already-open panel.
-- Toggling again while PeekWeb is open hides it; toggling once more restores it in the same place.
+- Run **PeekWeb: Open Browser** (default shortcut `Ctrl+Alt+P` / `Cmd+Alt+P` on Mac) to split your editor and open a blank browser tab beside your code.
+- Type the URL you want directly into the browser's own address bar — PeekWeb doesn't prompt for one.
+- Run **PeekWeb: Clear Browser Data** to reset PeekWeb's stored state.
 
 ## Commands
 
 | Command | Description |
 |---|---|
-| `PeekWeb: Toggle` | Show/hide the panel. Primary interaction. |
-| `PeekWeb: Open URL` | Prompt for a URL and open it. |
-| `PeekWeb: Resume` | Reopen the last-used URL. |
-| `PeekWeb: Change URL` | Load a new URL in the current panel. |
+| `PeekWeb: Open Browser` | Splits the editor and opens a blank tab in VS Code's integrated browser. |
+| `PeekWeb: Clear Browser Data` | Clears PeekWeb's internally stored data. |
 
-## Settings
+## How it works
 
-| Setting | Description | Default |
-|---|---|---|
-| `peekweb.defaultUrl` | Pre-filled in the URL prompt; used by startup auto-open. | `""` |
-| `peekweb.defaultPosition` | `"beside"` or `"active"`  where the panel opens relative to your editor. | `"beside"` |
-| `peekweb.openOnStartup` | Automatically resume the last session when VS Code starts. | `false` |
+PeekWeb does not render web pages itself. It delegates entirely to VS Code's own **Integrated Browser** — a real, out-of-process Chromium browser surface built into VS Code (`View > Browser`, or `Browser: Open Integrated Browser`). It is not a Webview and not an iframe, so normal sites — including ones that refuse iframe embedding — load and behave like they would in any browser.
 
-## How it renders pages
+PeekWeb's only role is convenience: it splits your editor and triggers VS Code's browser open command so you don't have to do it manually.
 
-PeekWeb is built on VS Code's Webview API, hosting the target page inside a sandboxed `iframe`. This is the same general approach VS Code's own built-in "Simple Browser" extension uses, and it lets normal page JavaScript, CSS, cookies, and local storage work.
+## Known limitations
 
-**Known limitation:** VS Code Webviews cannot host a true embedded browser process (like Electron's `<webview>` tag)  that API isn't available to extensions. As a result, some sites that send `X-Frame-Options` or a `Content-Security-Policy: frame-ancestors` header (banking sites, many login pages, some SPAs) will refuse to render inside PeekWeb, the same way they'd refuse to render in any iframe on any website. This is enforced by the target site's own security policy, not something PeekWeb can or should bypass  doing so would mean disabling legitimate browser security protections.
+- **No true toggle.** There is no extension API to detect whether a browser tab is already open, or to close/hide one. `PeekWeb: Open Browser` always opens a new split and a new tab.
+- **No URL pre-fill from the command.** VS Code doesn't expose a documented way for extensions to hand a URL to a *specific new tab* reliably across versions, so PeekWeb opens a blank tab and lets you type the URL directly into the browser's address bar.
+- **DRM-protected video does not play.** Plain, unencrypted video works fine, but sites relying on Encrypted Media Extensions (YouTube, Netflix, Spotify's web player, etc.) fail to start playback. This is because the underlying VS Code browser build does not include the licensed Widevine CDM component. This is a limitation of VS Code's Integrated Browser itself — PeekWeb has no control over the browser's codec or DRM stack.
+- **Experimental feature dependency.** The Integrated Browser is new and labeled experimental by VS Code. PeekWeb checks for the required commands before acting and shows an error message rather than failing silently if they aren't available.
 
-When a page fails to load within a few seconds, PeekWeb shows a notification offering to open it in your system's default browser instead.
+## Version requirements
 
-If a future version needs full parity with sites that block framing, the next step would be an out-of-process embedded browser (e.g., driving a headless/real Chromium instance and streaming its output), which is a substantially larger architecture than a Webview-based panel and was intentionally out of scope for this first version.
+This extension declares `"vscode": "^1.106.0"` as its minimum version. The Integrated Browser may still not be present on a given build even at that version, since it's an evolving experimental feature.
+
+## VSCodium compatibility
+
+The Integrated Browser's implementation lives in the open-source `microsoft/vscode` repository, so VSCodium builds should eventually include it once they pick up the corresponding upstream release. Because the feature is new and experimental, VSCodium release timing may lag, and there's no guarantee the relevant commands exist in any given VSCodium build. PeekWeb's availability check treats this the same as an unsupported VS Code version.
+
+## Security
+
+PeekWeb only ever calls VS Code's own commands; it does not embed, proxy, or render any page content itself, and has no ability to bypass CSP, `X-Frame-Options`, CORS, or certificate validation — those are enforced entirely by VS Code's browser implementation.
 
 ## Development
 
@@ -45,14 +47,14 @@ npm install
 npm run compile
 ```
 
-Then press `F5` in VS Code to launch an Extension Development Host with PeekWeb loaded.
+Press `F5` to launch an Extension Development Host with PeekWeb loaded. Note that testing requires a VS Code build with the Integrated Browser available; older or stable-channel builds may not have it yet.
 
 ## Project structure
 
 ```
 src/
-  extension.ts   activation and startup behavior
-  commands.ts     command implementations (toggle, open, resume, change)
-  browser.ts      webview panel lifecycle and HTML rendering
-  state.ts        persisted last-URL / view-column state
+  extension.ts   activation
+  commands.ts     command implementations (open browser, clear data)
+  browser.ts      calls into VS Code's integrated browser commands
+  state.ts        persisted state helpers
 ```

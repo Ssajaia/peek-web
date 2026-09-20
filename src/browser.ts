@@ -8,25 +8,16 @@ export async function isIntegratedBrowserAvailable(): Promise<boolean> {
   return commands.includes(INTEGRATED_BROWSER_OPEN_COMMAND) || commands.includes(SIMPLE_BROWSER_API_OPEN_COMMAND);
 }
 
-export function isValidUrl(input: string): boolean {
-  try {
-    const parsed = new URL(input);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
-export async function openUrl(url: string): Promise<boolean> {
+export async function openBlank(): Promise<boolean> {
   const commands = await vscode.commands.getCommands(true);
 
-  if (commands.includes(SIMPLE_BROWSER_API_OPEN_COMMAND)) {
-    await vscode.commands.executeCommand(SIMPLE_BROWSER_API_OPEN_COMMAND, vscode.Uri.parse(url));
+  if (commands.includes(INTEGRATED_BROWSER_OPEN_COMMAND)) {
+    await vscode.commands.executeCommand(INTEGRATED_BROWSER_OPEN_COMMAND);
     return true;
   }
 
-  if (commands.includes(INTEGRATED_BROWSER_OPEN_COMMAND)) {
-    await vscode.commands.executeCommand(INTEGRATED_BROWSER_OPEN_COMMAND, vscode.Uri.parse(url));
+  if (commands.includes(SIMPLE_BROWSER_API_OPEN_COMMAND)) {
+    await vscode.commands.executeCommand(SIMPLE_BROWSER_API_OPEN_COMMAND, vscode.Uri.parse("about:blank"));
     return true;
   }
 

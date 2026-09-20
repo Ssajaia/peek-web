@@ -1,8 +1,8 @@
 {
   "name": "peekweb",
   "displayName": "PeekWeb",
-  "description": "Quickly open a URL in VS Code's integrated browser without leaving your workspace.",
-  "version": "0.2.0",
+  "description": "Open VS Code's integrated browser without leaving your workspace.",
+  "version": "0.3.0",
   "publisher": "peekweb",
   "engines": {
     "vscode": "^1.106.0"
@@ -10,52 +10,27 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [
-    "onStartupFinished"
-  ],
+  "activationEvents": [],
   "main": "./out/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "peekweb.toggle",
-        "title": "PeekWeb: Toggle",
+        "command": "peekweb.openBrowser",
+        "title": "PeekWeb: Open Browser",
         "icon": "$(globe)"
       },
       {
-        "command": "peekweb.openUrl",
-        "title": "PeekWeb: Open URL"
-      },
-      {
-        "command": "peekweb.resume",
-        "title": "PeekWeb: Resume"
-      },
-      {
-        "command": "peekweb.changeUrl",
-        "title": "PeekWeb: Change URL"
+        "command": "peekweb.clearData",
+        "title": "PeekWeb: Clear Browser Data"
       }
     ],
     "keybindings": [
       {
-        "command": "peekweb.toggle",
+        "command": "peekweb.openBrowser",
         "key": "ctrl+alt+p",
         "mac": "cmd+alt+p"
       }
-    ],
-    "configuration": {
-      "title": "PeekWeb",
-      "properties": {
-        "peekweb.defaultUrl": {
-          "type": "string",
-          "default": "",
-          "description": "URL pre-filled in the Open URL prompt, and used by startup auto-open if no previous session exists."
-        },
-        "peekweb.openOnStartup": {
-          "type": "boolean",
-          "default": false,
-          "description": "Automatically resume the last PeekWeb URL when VS Code starts."
-        }
-      }
-    }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
